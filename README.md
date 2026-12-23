@@ -1,37 +1,42 @@
+**Français** | [English](README-english.md) | [Deutsch](README-deutsch.md)
+
 # rust-vex-agent
 
-> Is your Rust project really affected by that advisory?
+> Votre projet Rust est-il vraiment concerné par cet avis de sécurité ?
 
-**Status: just started. Nothing usable yet.**
+**État : tout juste commencé. Rien d'utilisable pour l'instant.**
 
-`cargo audit` tells you that a dependency has a known vulnerability. It does not tell you whether
-your project actually uses the vulnerable code. Someone has to check by hand.
+`cargo audit` vous dit qu'une dépendance a une vulnérabilité connue. Il ne vous dit pas si votre
+projet utilise réellement le code vulnérable. Quelqu'un doit le vérifier à la main.
 
-`rust-vex-agent` aims to do the first pass. For a [RustSec](https://rustsec.org) advisory, it will
-read the advisory, search the project's source code, and propose a verdict (*affected*,
-*not affected* or *needs review*) with the file and line that support it. A human approves it, and
-the result is exported as [OpenVEX](https://github.com/openvex/spec).
+`rust-vex-agent` vise à faire ce premier tri. Pour un avis [RustSec](https://rustsec.org), il lira
+l'avis, cherchera dans le code source du projet et proposera un verdict (*affecté*, *non affecté* ou
+*à vérifier*) avec le fichier et la ligne qui le justifient. Un humain le valide, puis le résultat
+est exporté au format [OpenVEX](https://github.com/openvex/spec).
 
-## Principles
+## Principes
 
-- **Evidence or nothing.** Every cited line is checked by ordinary code, not by the model.
-- **Doubt is an answer.** When unsure, the agent asks for a review instead of clearing the project.
-- **Measured against simple baselines.** A plain search and a single model call are evaluated on the
-  same hand-labeled cases. If the agent is not worth its cost, the results will say so.
-- **Open-weight models**, so that code does not have to leave your infrastructure.
-- **Read-only.** Analyzed projects are never built or executed.
+- **Des preuves, sinon rien.** Chaque ligne citée est vérifiée par du code ordinaire, pas par le
+  modèle.
+- **Le doute est une réponse.** En cas d'incertitude, l'agent demande une relecture au lieu de
+  déclarer le projet non affecté.
+- **Mesuré face à des références simples.** Une recherche simple et un appel unique au modèle sont
+  évalués sur les mêmes cas étiquetés à la main. Si l'agent ne vaut pas son coût, les résultats le
+  diront.
+- **Modèles à poids ouverts**, pour que le code n'ait pas à quitter votre infrastructure.
+- **Lecture seule.** Les projets analysés ne sont jamais compilés ni exécutés.
 
-## Roadmap
+## Feuille de route
 
-| Phase | Content | Status |
+| Phase | Contenu | État |
 |---|---|---|
-| 0 | Labeling rules and first cases | to do |
-| 1 | Code reading tools and plain search baseline | to do |
-| 2 | Single model call, then LangGraph agent | to do |
-| 3 | 30 cases, comparison of methods and models | to do |
-| 4 | Human review interface | to do |
-| 5 | Results write-up | to do |
+| 0 | Règles d'étiquetage et premiers cas | à faire |
+| 1 | Outils de lecture du code et recherche simple | à faire |
+| 2 | Appel unique au modèle, puis agent LangGraph | à faire |
+| 3 | 30 cas, comparaison des méthodes et des modèles | à faire |
+| 4 | Interface de validation humaine | à faire |
+| 5 | Article de résultats | à faire |
 
-## License
+## Licence
 
 [MIT](LICENSE)
