@@ -165,7 +165,7 @@ ruff format .           # formatage
 
 | Phase | Contenu | État |
 |---|---|---|
-| 0 | Règles d'étiquetage, format des cas, 5 premiers cas | en cours |
+| 0 | Règles d'étiquetage, format des cas, 5 premiers cas | fait |
 | 1 | Outils de lecture, vérification des preuves, recherche simple, code de mesure (sans IA) ; 10 cas `dev` étiquetés et liste des 20 cas `test` figée | à faire |
 | 2a | Appel unique, avec un modèle local, mesuré sur les cas `dev` | à faire |
 | 2b | Agent LangGraph, validation humaine en ligne de commande, comparé à 2a sur les cas `dev` | à faire |

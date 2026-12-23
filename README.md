@@ -30,7 +30,7 @@ est exporté au format [OpenVEX](https://github.com/openvex/spec).
 
 | Phase | Contenu | État |
 |---|---|---|
-| 0 | Règles d'étiquetage et premiers cas | en cours |
+| 0 | Règles d'étiquetage et premiers cas | fait |
 | 1 | Outils de lecture du code, recherche simple et code de mesure | à faire |
 | 2a | Appel unique au modèle | à faire |
 | 2b | Agent LangGraph, validation humaine en ligne de commande | à faire |

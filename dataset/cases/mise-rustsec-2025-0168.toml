@@ -1,0 +1,71 @@
+# mise v2025.1.0 : décompresse des archives téléchargées avec la fonction vulnérable.
+# Avis importé de GitHub (CC-BY 4.0) :
+# https://github.com/zip-rs/zip2/commit/a2e062f37066c3b12860a32eb1cb44856cfb7afe
+split = "dev"
+
+[project]
+repository = "https://github.com/jdx/mise"
+commit = "ef6936a3091752d0d6b030a892eaa6f8a905736c"
+
+[advisory]
+id = "RUSTSEC-2025-0168"
+package = "zip"
+version = "2.2.2"
+
+[analysis]
+vulnerable_items = [
+    "zip::read::ZipArchive::extract",
+    "zip::unstable::stream::ZipStreamReader::extract",
+]
+items_source = "functions"
+conditions = ["L'archive vient d'une source non fiable"]
+
+[label]
+verdict = "affected"
+reason = """
+Les archives zip téléchargées pour installer un outil sont décompressées avec ZipArchive::extract. \
+Selon nos règles, une donnée reçue par le réseau est non fiable. La somme de contrôle, quand elle \
+existe, ne protège pas d'une archive piégée par son auteur."""
+action = "Passer à zip >= 2.3.0"
+
+# La fonction vulnérable
+[[label.evidence]]
+path = "src/file.rs"
+line = 730
+contains = "ZipArchive::new"
+note = "Ouvre l'archive"
+
+[[label.evidence]]
+path = "src/file.rs"
+line = 732
+contains = ".extract(dest)"
+note = "Appelle ZipArchive::extract sur l'archive ouverte deux lignes plus haut"
+
+# Un chemin complet, du téléchargement à la décompression
+[[label.evidence]]
+path = "src/backend/aqua.rs"
+line = 108
+contains = "self.download"
+note = "Installation d'un outil : télécharge d'abord l'archive"
+
+[[label.evidence]]
+path = "src/backend/aqua.rs"
+line = 110
+contains = "self.install"
+note = "Puis l'installe"
+
+[[label.evidence]]
+path = "src/backend/aqua.rs"
+line = 234
+contains = "HTTP.download_file"
+note = "L'archive vient du réseau"
+
+[[label.evidence]]
+path = "src/backend/aqua.rs"
+line = 518
+contains = "file::unzip"
+note = "Décompresse l'archive téléchargée"
+
+[review]
+prepared_by = "assistant"
+validated_on = 2026-12-23

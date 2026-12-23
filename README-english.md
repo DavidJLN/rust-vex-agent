@@ -27,7 +27,7 @@ the result is exported as [OpenVEX](https://github.com/openvex/spec).
 
 | Phase | Content | Status |
 |---|---|---|
-| 0 | Labeling rules and first cases | in progress |
+| 0 | Labeling rules and first cases | done |
 | 1 | Code reading tools, plain search baseline and evaluation code | to do |
 | 2a | Single model call | to do |
 | 2b | LangGraph agent, human review on the command line | to do |

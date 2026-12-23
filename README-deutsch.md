@@ -30,7 +30,7 @@ Beleg. Ein Mensch gibt es frei, und das Ergebnis wird als
 
 | Phase | Inhalt | Status |
 |---|---|---|
-| 0 | Labeling-Regeln und erste Fälle | in Arbeit |
+| 0 | Labeling-Regeln und erste Fälle | erledigt |
 | 1 | Werkzeuge zum Lesen des Codes, einfache Suche und Auswertungscode | offen |
 | 2a | Einzelner Modellaufruf | offen |
 | 2b | LangGraph-Agent, menschliche Prüfung auf der Kommandozeile | offen |

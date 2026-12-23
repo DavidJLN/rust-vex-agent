@@ -1,0 +1,53 @@
+# crates.io, janvier 2022 : utilise ammonia sur du HTML non fiable, mais jamais la fonction visée.
+split = "dev"
+
+[project]
+repository = "https://github.com/rust-lang/crates.io"
+commit = "383e1b56f2208c38b8796ad61111eb521c0f65d1"
+
+[advisory]
+id = "RUSTSEC-2022-0003"
+package = "ammonia"
+version = "3.1.2"
+
+[analysis]
+vulnerable_items = ["ammonia::clean_text"]
+items_source = "functions"
+conditions = [
+    "Le texte passé à clean_text vient d'une source non fiable",
+    "Le résultat est placé dans un attribut HTML sans guillemets",
+]
+
+[label]
+verdict = "not_affected"
+justification = "vulnerable_code_not_in_execute_path"
+reason = """
+Le projet nettoie du HTML avec ammonia::Builder et n'appelle jamais clean_text. L'avis précise qu'une \
+application qui n'utilise pas cette fonction n'est pas touchée."""
+searched = [
+    "`clean_text` dans tous les fichiers du dépôt : aucune mention",
+    "`ammonia` dans tous les fichiers du dépôt : un seul import, dans cargo-registry-markdown/lib.rs",
+    "`clean_text` dans le code d'ammonia 3.1.2 : la crate ne l'appelle pas elle-même, hors tests",
+]
+
+[[label.evidence]]
+path = "cargo-registry-markdown/lib.rs"
+line = 3
+contains = "use ammonia::"
+note = "Seul import d'ammonia dans le projet : clean_text n'y est pas"
+
+[[label.evidence]]
+path = "cargo-registry-markdown/lib.rs"
+line = 43
+contains = "Builder::default"
+note = "Prépare le nettoyage du HTML avec Builder"
+
+[[label.evidence]]
+path = "cargo-registry-markdown/lib.rs"
+line = 100
+contains = "html_sanitizer.clean"
+note = "Nettoie le HTML avec la méthode clean, que l'avis ne vise pas"
+
+[review]
+prepared_by = "assistant"
+validated_on = 2026-12-23
