@@ -73,6 +73,9 @@ validated_on = 2026-12-23
 | `prepared_by` | oui | `human` ou `assistant` |
 | `validated_on` | après validation | date à laquelle l'utilisateur a validé le cas |
 
+`pytest` vérifie toutes les fiches de `cases/` (code : `src/rust_vex_agent/evaluation/cases.py`). Un
+champ inconnu, ou sans objet pour le verdict, est refusé : une faute de frappe ne passe pas inaperçue.
+
 ## Pourquoi ces choix
 
 - **`contains`** permet de vérifier par du code que la ligne citée contient bien ce qui est annoncé.
