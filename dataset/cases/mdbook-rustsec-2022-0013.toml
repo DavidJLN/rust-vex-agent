@@ -1,0 +1,117 @@
+# mdBook v0.4.15 : tous les motifs sont écrits en dur, donc hors de portée d'un attaquant.
+split = "dev"
+
+[project]
+repository = "https://github.com/rust-lang/mdBook"
+commit = "6ed570940d6e4028c61dde5fbabcd6c711094ce1"
+
+[advisory]
+id = "RUSTSEC-2022-0013"
+package = "regex"
+version = "1.5.4"
+
+[analysis]
+# L'avis n'a pas de [affected.functions] : liste déduite de son texte (tout ce qui analyse un motif).
+vulnerable_items = [
+    "regex::Regex::new",
+    "regex::RegexBuilder",
+    "regex::RegexSet",
+    "regex::RegexSetBuilder",
+    "regex::bytes",
+]
+items_source = "text"
+conditions = ["L'expression régulière elle-même vient d'une source non fiable"]
+
+[label]
+verdict = "not_affected"
+justification = "vulnerable_code_cannot_be_controlled_by_adversary"
+reason = """
+Les 13 expressions régulières du projet sont écrites en dur dans le code. Le contenu des livres est \
+seulement le texte dans lequel on cherche, ce que l'avis déclare sans danger."""
+searched = [
+    "`Regex::new` dans tous les fichiers .rs : 13 appels, tous avec un motif en dur",
+    "`regex` et `Regex` dans tous les fichiers .rs : aucune autre façon de construire une expression",
+]
+
+# Une preuve par appel : pour conclure not_affected, il faut les avoir tous écartés.
+[[label.evidence]]
+path = "src/preprocess/index.rs"
+line = 71
+contains = "Regex::new"
+note = "Reconnaît un fichier README"
+
+[[label.evidence]]
+path = "src/preprocess/links.rs"
+line = 411
+contains = "Regex::new"
+note = "Repère les liens {{#...}} ; le motif, en dur, occupe les lignes suivantes"
+
+[[label.evidence]]
+path = "src/renderer/html_handlebars/hbs_renderer.rs"
+line = 750
+contains = "Regex::new"
+note = "Repère les titres HTML"
+
+[[label.evidence]]
+path = "src/renderer/html_handlebars/hbs_renderer.rs"
+line = 799
+contains = "Regex::new"
+note = "Repère les balises de code et leur classe"
+
+[[label.evidence]]
+path = "src/renderer/html_handlebars/hbs_renderer.rs"
+line = 821
+contains = "Regex::new"
+note = "Repère les blocs de code entiers"
+
+[[label.evidence]]
+path = "src/renderer/html_handlebars/hbs_renderer.rs"
+line = 886
+contains = "Regex::new"
+note = "Repère les lignes de code à masquer"
+
+[[label.evidence]]
+path = "src/utils/mod.rs"
+line = 23
+contains = "Regex::new"
+note = "Réduit les espaces multiples"
+
+[[label.evidence]]
+path = "src/utils/mod.rs"
+line = 52
+contains = "Regex::new"
+note = "Repère les balises HTML"
+
+[[label.evidence]]
+path = "src/utils/mod.rs"
+line = 77
+contains = "Regex::new"
+note = "Reconnaît les liens avec un protocole"
+
+[[label.evidence]]
+path = "src/utils/mod.rs"
+line = 78
+contains = "Regex::new"
+note = "Reconnaît les liens vers un fichier Markdown"
+
+[[label.evidence]]
+path = "src/utils/mod.rs"
+line = 134
+contains = "Regex::new"
+note = "Repère les liens et les images en HTML"
+
+[[label.evidence]]
+path = "src/utils/string.rs"
+line = 27
+contains = "Regex::new"
+note = "Repère le début d'une ancre"
+
+[[label.evidence]]
+path = "src/utils/string.rs"
+line = 28
+contains = "Regex::new"
+note = "Repère la fin d'une ancre"
+
+[review]
+prepared_by = "assistant"
+validated_on = 2026-12-23

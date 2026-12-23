@@ -1,0 +1,97 @@
+# Vaultwarden 1.24.0 : le motif est un réglage de l'administrateur, le code ne dit pas qui a cet accès.
+split = "dev"
+
+[project]
+repository = "https://github.com/dani-garcia/vaultwarden"
+commit = "45122bed9e2e48418e74b73c9a50c7608d3b6ac1"
+
+[advisory]
+id = "RUSTSEC-2022-0013"
+package = "regex"
+version = "1.5.4"
+
+[analysis]
+# L'avis n'a pas de [affected.functions] : liste déduite de son texte (tout ce qui analyse un motif).
+vulnerable_items = [
+    "regex::Regex::new",
+    "regex::RegexBuilder",
+    "regex::RegexSet",
+    "regex::RegexSetBuilder",
+    "regex::bytes",
+]
+items_source = "text"
+conditions = ["L'expression régulière elle-même vient d'une source non fiable"]
+
+[label]
+verdict = "needs_review"
+reason = """
+Le réglage facultatif icon_blacklist_regex est compilé tel quel. Il vient de la configuration ou de la \
+page d'administration. Le code ne dit pas si ce réglage est utilisé, ni à qui l'accès administrateur \
+est confié : la réponse dépend de l'installation."""
+
+# D'où vient le motif
+[[label.evidence]]
+path = "src/config.rs"
+line = 474
+contains = "icon_blacklist_regex"
+note = "Réglage facultatif, modifiable depuis la page d'administration"
+
+[[label.evidence]]
+path = "src/api/admin.rs"
+line = 583
+contains = "fn post_config"
+note = "Reçoit la nouvelle configuration ; demande un AdminToken"
+
+[[label.evidence]]
+path = "src/api/admin.rs"
+line = 585
+contains = "CONFIG.update_config"
+note = "Transmet la configuration reçue"
+
+[[label.evidence]]
+path = "src/api/admin.rs"
+line = 608
+contains = "disable_admin_token"
+note = "Le contrôle d'accès peut être désactivé par un autre réglage"
+
+[[label.evidence]]
+path = "src/config.rs"
+line = 771
+contains = "validate_config"
+note = "Valide la configuration, donc compile le motif"
+
+# Où il est compilé
+[[label.evidence]]
+path = "src/config.rs"
+line = 675
+contains = "regex::Regex::new"
+note = "Compile le motif pour vérifier qu'il est valide"
+
+[[label.evidence]]
+path = "src/api/icons.rs"
+line = 301
+contains = "Regex::new"
+note = "Compile le motif pour filtrer les domaines"
+
+# Autres appels, écartés : motifs écrits en dur
+[[label.evidence]]
+path = "src/api/icons.rs"
+line = 56
+contains = "Regex::new"
+note = "Motif en dur"
+
+[[label.evidence]]
+path = "src/api/icons.rs"
+line = 57
+contains = "Regex::new"
+note = "Motif en dur"
+
+[[label.evidence]]
+path = "src/api/icons.rs"
+line = 58
+contains = "Regex::new"
+note = "Motif en dur"
+
+[review]
+prepared_by = "assistant"
+validated_on = 2026-12-23

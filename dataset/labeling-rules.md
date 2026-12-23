@@ -65,6 +65,16 @@ option activée, etc. On les note dans le cas. Si l'avis n'en pose aucune, l'uti
 S'il y a plusieurs utilisations, une seule qui remplit les conditions suffit pour `affected`. Pour
 `not_affected`, il faut les avoir toutes écartées.
 
+### Quand une source est-elle « non fiable » ?
+
+Beaucoup d'avis posent cette condition. On regarde qui peut choisir la donnée :
+
+| Origine de la donnée | Condition | Pourquoi |
+|---|---|---|
+| Reçue par le réseau, même d'un utilisateur authentifié | réunie | avoir un compte ne rend pas digne de confiance |
+| Réglage réservé à l'administrateur (configuration, page d'administration) | impossible à trancher : `needs_review` | le code ne dit pas à qui cet accès est confié |
+| Écrite en dur dans le code | fausse | seuls les développeurs du projet la choisissent |
+
 ## Les features Cargo
 
 Une feature est une option de compilation : le même projet, au même commit, peut être exposé ou non

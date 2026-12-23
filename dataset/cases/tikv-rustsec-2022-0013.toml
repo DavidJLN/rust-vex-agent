@@ -1,0 +1,121 @@
+# TiKV v5.4.0 : des motifs reçus par le réseau (gRPC) sont compilés sans contrôle.
+split = "dev"
+
+[project]
+repository = "https://github.com/tikv/tikv"
+commit = "b5262299604df88711d9ed4b84d43e9c507749a2"
+
+[advisory]
+id = "RUSTSEC-2022-0013"
+package = "regex"
+version = "1.5.4"
+
+[analysis]
+# L'avis n'a pas de [affected.functions] : liste déduite de son texte (tout ce qui analyse un motif).
+vulnerable_items = [
+    "regex::Regex::new",
+    "regex::RegexBuilder",
+    "regex::RegexSet",
+    "regex::RegexSetBuilder",
+    "regex::bytes",
+]
+items_source = "text"
+conditions = ["L'expression régulière elle-même vient d'une source non fiable"]
+
+[label]
+verdict = "affected"
+reason = """
+Le serveur compile des motifs reçus par le réseau : ceux de la recherche dans les journaux et ceux des \
+fonctions regexp envoyées dans les requêtes. Selon nos règles, une donnée reçue par le réseau est non \
+fiable, même si l'appelant est authentifié."""
+action = "Passer à regex >= 1.5.5"
+
+# Chemin 1 : recherche dans les journaux
+[[label.evidence]]
+path = "components/server/src/server.rs"
+line = 993
+contains = "create_diagnostics"
+note = "Le service de diagnostic est exposé par le serveur"
+
+[[label.evidence]]
+path = "src/server/service/diagnostics/mod.rs"
+line = 50
+contains = "fn search_log"
+note = "Reçoit la requête gRPC"
+
+[[label.evidence]]
+path = "src/server/service/diagnostics/mod.rs"
+line = 63
+contains = "log::search"
+note = "Transmet la requête"
+
+[[label.evidence]]
+path = "src/server/service/diagnostics/log.rs"
+line = 330
+contains = "take_patterns"
+note = "Lit les motifs dans la requête"
+
+[[label.evidence]]
+path = "src/server/service/diagnostics/log.rs"
+line = 331
+contains = "regex::Regex::new"
+note = "Compile chaque motif reçu"
+
+# Chemin 2 : fonctions regexp des requêtes envoyées à la base
+[[label.evidence]]
+path = "src/server/service/kv.rs"
+line = 350
+contains = "fn coprocessor"
+note = "Reçoit la requête gRPC"
+
+[[label.evidence]]
+path = "src/coprocessor/endpoint.rs"
+line = 177
+contains = "dag.merge_from"
+note = "Décode les opérations demandées"
+
+[[label.evidence]]
+path = "components/tidb_query_executors/src/selection_executor.rs"
+line = 53
+contains = "build_from_expr_tree"
+note = "Prépare les conditions de la requête"
+
+[[label.evidence]]
+path = "components/tidb_query_expr/src/lib.rs"
+line = 547
+contains = "regexp_fn_meta"
+note = "Associe la fonction demandée à regexp"
+
+[[label.evidence]]
+path = "components/tidb_query_expr/src/lib.rs"
+line = 548
+contains = "regexp_utf8_fn_meta"
+note = "Associe la fonction demandée à regexp_utf8"
+
+[[label.evidence]]
+path = "components/tidb_query_expr/src/impl_like.rs"
+line = 88
+contains = "Regex::new"
+note = "Compile le motif, s'il n'est pas constant"
+
+[[label.evidence]]
+path = "components/tidb_query_expr/src/impl_like.rs"
+line = 107
+contains = "BytesRegex::new"
+note = "Compile le motif, s'il n'est pas constant"
+
+[[label.evidence]]
+path = "components/tidb_query_expr/src/impl_like.rs"
+line = 128
+contains = "Regex::new"
+note = "Compile d'avance un motif constant de la requête"
+
+[[label.evidence]]
+path = "components/tidb_query_expr/src/impl_like.rs"
+line = 150
+contains = "BytesRegex::new"
+note = "Compile d'avance un motif constant de la requête"
+
+[review]
+prepared_by = "assistant"
+validated_on = 2026-12-23
