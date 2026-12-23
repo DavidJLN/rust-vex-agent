@@ -1,0 +1,25 @@
+# Environnements Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+
+# Projets analysés et base RustSec, téléchargés à la demande. Le `/` limite la règle à la racine.
+/data/
+
+# Secrets et contexte personnel
+.env
+*.local
+CLAUDE.local.md
+
+# Interface (phase 4)
+node_modules/
+
+# IDE et système
+.idea/
+.vscode/
+.DS_Store
