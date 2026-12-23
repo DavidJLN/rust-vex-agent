@@ -1,5 +1,6 @@
 """Les réponses possibles, communes aux fiches, aux méthodes de référence et à l'agent."""
 
+from dataclasses import dataclass
 from enum import StrEnum
 
 
@@ -19,3 +20,13 @@ class Justification(StrEnum):
         "vulnerable_code_cannot_be_controlled_by_adversary"
     )
     INLINE_MITIGATIONS_ALREADY_EXIST = "inline_mitigations_already_exist"
+
+
+@dataclass(frozen=True)
+class Evidence:
+    """Une ligne de code qui appuie un verdict. Elle est vérifiée par `tools/evidence.py`."""
+
+    path: str
+    line: int
+    contains: str  # un court texte présent sur la ligne
+    note: str  # ce que la ligne montre

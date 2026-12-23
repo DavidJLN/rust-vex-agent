@@ -14,7 +14,7 @@ from datetime import date, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from rust_vex_agent.verdict import Justification, Verdict
+from rust_vex_agent.verdict import Evidence, Justification, Verdict
 
 SPLITS = ("dev", "test")
 ITEMS_SOURCES = ("functions", "text")
@@ -55,14 +55,6 @@ class Analysis:
     vulnerable_items: tuple[str, ...]
     items_source: str
     conditions: tuple[str, ...]
-
-
-@dataclass(frozen=True)
-class Evidence:
-    path: str
-    line: int
-    contains: str
-    note: str
 
 
 @dataclass(frozen=True)
