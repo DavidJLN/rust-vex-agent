@@ -59,7 +59,7 @@ cas.
 - Ce qui se calcule ne passe pas par le modèle : comparaison de versions, lecture de `Cargo.lock`,
   plateformes, vérification des preuves.
 
-## Le parcours d'une alerte (graphe LangGraph, phase 2)
+## Le parcours d'une alerte (graphe LangGraph, phase 2b)
 
     alerte → lire l'avis → version concernée ? ── non → not_affected
                                   │ oui
@@ -79,24 +79,25 @@ humaine, limite de coût. LangChain sert à changer de modèle, aux outils et au
 ```
 src/rust_vex_agent/
   tools/        lecture de l'avis, de Cargo.lock et du code (déterministe)     [phase 1]
-  baselines/    les références à battre : recherche simple, puis appel unique  [phases 1 et 2]
-  agent/        graphe LangGraph, prompts                                      [phase 2]
+  baselines/    les références à battre : recherche simple, puis appel unique  [phases 1 et 2a]
+  agent/        graphe LangGraph, prompts                                      [phase 2b]
   evaluation/   mesures : verdicts, preuves, coût, durée                       [phases 1 à 3]
 tests/          tests pytest, sans réseau ni modèle réel
-dataset/        cas étiquetés à la main, et règles d'étiquetage                [phase 0]
+dataset/        cas étiquetés à la main, et règles d'étiquetage                [phases 0, 1 et 3]
 results/        mesures publiées, une par méthode, modèle et date              [phase 3]
 serving/        où tournent les modèles : Ollama, vLLM sur Runpod, API Mistral [phases 2 et 3]
-ui/             interface de validation humaine (React + TypeScript)           [phase 4]
+ui/             interface de validation humaine (React + TypeScript)           [phase 5]
 ```
 
 Un seul paquet Python plutôt qu'un dossier par rôle : les références et l'agent partagent les mêmes
 outils, sinon on comparerait les outils au lieu des méthodes.
 
-## Jeu de cas (phase 0, puis 3)
+## Jeu de cas (phases 0, 1 et 3)
 
 - Un cas = un projet Rust public à un commit précis + un avis RustSec + un verdict et ses preuves.
-- **30 cas** : 10 de réglage (`dev`), 20 de mesure (`test`). La répartition est faite **avant** de
-  développer l'agent. Les cas `test` ne servent jamais à régler un prompt.
+- **30 cas** : 10 de réglage (`dev`), 20 de mesure (`test`). La liste et la répartition sont
+  figées **avant** la phase 2. Les cas `test` sont étiquetés au début de la phase 3, avant toute
+  mesure, et ne servent jamais à régler un prompt.
 - Mélange équilibré d'`affected` et de `not_affected`.
 - **Périmètre de la v1** : la crate vulnérable est une dépendance **directe**. Les dépendances
   indirectes viendront plus tard.
@@ -164,12 +165,13 @@ ruff format .           # formatage
 
 | Phase | Contenu | État |
 |---|---|---|
-| 0 | Règles d'étiquetage, format des cas, 5 premiers cas | à faire |
-| 1 | Outils de lecture, recherche simple, premières mesures (sans IA) | à faire |
-| 2 | Appel unique, puis agent LangGraph, avec un modèle local | à faire |
-| 3 | 30 cas, comparaison des méthodes et des modèles | à faire |
-| 4 | Interface de validation humaine et démo | à faire |
-| 5 | Article de résultats, en français et en anglais | à faire |
+| 0 | Règles d'étiquetage, format des cas, 5 premiers cas | en cours |
+| 1 | Outils de lecture, vérification des preuves, recherche simple, code de mesure (sans IA) ; 10 cas `dev` étiquetés et liste des 20 cas `test` figée | à faire |
+| 2a | Appel unique, avec un modèle local, mesuré sur les cas `dev` | à faire |
+| 2b | Agent LangGraph, validation humaine en ligne de commande, comparé à 2a sur les cas `dev` | à faire |
+| 3 | 20 cas `test` étiquetés avant toute mesure, comparaison des méthodes et des modèles | à faire |
+| 4 | Article de résultats, en français et en anglais | à faire |
+| 5 | Interface de validation humaine et démo | à faire |
 
 Mettre à jour ce tableau à la fin de chaque phase.
 

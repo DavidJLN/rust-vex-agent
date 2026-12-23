@@ -30,12 +30,13 @@ Beleg. Ein Mensch gibt es frei, und das Ergebnis wird als
 
 | Phase | Inhalt | Status |
 |---|---|---|
-| 0 | Labeling-Regeln und erste Fälle | offen |
-| 1 | Werkzeuge zum Lesen des Codes und einfache Suche | offen |
-| 2 | Einzelner Modellaufruf, dann LangGraph-Agent | offen |
+| 0 | Labeling-Regeln und erste Fälle | in Arbeit |
+| 1 | Werkzeuge zum Lesen des Codes, einfache Suche und Auswertungscode | offen |
+| 2a | Einzelner Modellaufruf | offen |
+| 2b | LangGraph-Agent, menschliche Prüfung auf der Kommandozeile | offen |
 | 3 | 30 Fälle, Vergleich der Methoden und Modelle | offen |
-| 4 | Oberfläche für die menschliche Prüfung | offen |
-| 5 | Ergebnisbericht | offen |
+| 4 | Ergebnisbericht | offen |
+| 5 | Oberfläche für die menschliche Prüfung und Demo | offen |
 
 ## Lizenz
 

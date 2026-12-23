@@ -1,1 +1,1 @@
-"""Le graphe LangGraph et ses prompts (phase 2)."""
+"""Le graphe LangGraph et ses prompts (phase 2b)."""

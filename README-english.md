@@ -27,12 +27,13 @@ the result is exported as [OpenVEX](https://github.com/openvex/spec).
 
 | Phase | Content | Status |
 |---|---|---|
-| 0 | Labeling rules and first cases | to do |
-| 1 | Code reading tools and plain search baseline | to do |
-| 2 | Single model call, then LangGraph agent | to do |
+| 0 | Labeling rules and first cases | in progress |
+| 1 | Code reading tools, plain search baseline and evaluation code | to do |
+| 2a | Single model call | to do |
+| 2b | LangGraph agent, human review on the command line | to do |
 | 3 | 30 cases, comparison of methods and models | to do |
-| 4 | Human review interface | to do |
-| 5 | Results write-up | to do |
+| 4 | Results write-up | to do |
+| 5 | Human review interface and demo | to do |
 
 ## License
 

@@ -30,12 +30,13 @@ est exporté au format [OpenVEX](https://github.com/openvex/spec).
 
 | Phase | Contenu | État |
 |---|---|---|
-| 0 | Règles d'étiquetage et premiers cas | à faire |
-| 1 | Outils de lecture du code et recherche simple | à faire |
-| 2 | Appel unique au modèle, puis agent LangGraph | à faire |
+| 0 | Règles d'étiquetage et premiers cas | en cours |
+| 1 | Outils de lecture du code, recherche simple et code de mesure | à faire |
+| 2a | Appel unique au modèle | à faire |
+| 2b | Agent LangGraph, validation humaine en ligne de commande | à faire |
 | 3 | 30 cas, comparaison des méthodes et des modèles | à faire |
-| 4 | Interface de validation humaine | à faire |
-| 5 | Article de résultats | à faire |
+| 4 | Article de résultats | à faire |
+| 5 | Interface de validation humaine et démo | à faire |
 
 ## Licence
 

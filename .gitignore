@@ -16,7 +16,7 @@ build/
 *.local
 CLAUDE.local.md
 
-# Interface (phase 4)
+# Interface (phase 5)
 node_modules/
 
 # IDE et système
