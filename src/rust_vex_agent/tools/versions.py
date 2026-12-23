@@ -7,7 +7,7 @@ alors que Cargo l'ignore si on ne la demande pas.
 """
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from functools import total_ordering
 
 # `[0-9]` et non `\d`, qui accepte aussi les chiffres d'autres écritures.
@@ -77,9 +77,14 @@ class Requirement:
     lower_included: bool = True
     upper: Version | None = None
     upper_included: bool = False
+    text: str = field(default="", compare=False)  # la contrainte telle qu'elle est écrite
 
     @classmethod
     def parse(cls, text: str) -> "Requirement":
+        return replace(cls._parse(text), text=text)
+
+    @classmethod
+    def _parse(cls, text: str) -> "Requirement":
         if text.strip() == "*":
             return cls()
         parts = [_parse_comparator(part.strip(), text) for part in text.split(",")]

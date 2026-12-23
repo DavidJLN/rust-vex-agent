@@ -153,6 +153,9 @@ pip install -e ".[dev]"
 pytest                  # tests
 ruff check .            # lint
 ruff format .           # formatage
+
+python -m rust_vex_agent.evaluation prepare   # télécharge la base RustSec et les projets (data/)
+python -m rust_vex_agent.evaluation run       # mesure la recherche simple sur les cas `dev`
 ```
 
 ## Conventions

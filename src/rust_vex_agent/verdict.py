@@ -30,3 +30,26 @@ class Evidence:
     line: int
     contains: str  # un court texte présent sur la ligne
     note: str  # ce que la ligne montre
+
+
+@dataclass(frozen=True)
+class Answer:
+    """La réponse d'une méthode, quelle qu'elle soit : elles se comparent toutes sous cette forme.
+
+    Une réponse incomplète est refusée dès sa création, par exemple un `affected` sans preuve.
+    """
+
+    verdict: Verdict
+    reason: str
+    evidence: tuple[Evidence, ...] = ()
+    action: str | None = None
+    justification: Justification | None = None
+    searched: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        if not self.reason.strip():
+            raise ValueError("une réponse doit toujours donner sa raison")
+        if self.verdict is Verdict.AFFECTED and not (self.evidence and self.action):
+            raise ValueError("affected demande au moins une preuve et une action")
+        if self.verdict is Verdict.NOT_AFFECTED and not (self.justification and self.searched):
+            raise ValueError("not_affected demande une justification et ce qui a été cherché")
