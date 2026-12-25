@@ -6,7 +6,9 @@ personne ne choisit les cas.
 
 import json
 from collections.abc import Callable, Collection, Iterable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
+from itertools import batched, islice
 from pathlib import Path
 
 from rust_vex_agent.evaluation.crates_io import CrateUser, normalize_repository, project_key
@@ -14,6 +16,7 @@ from rust_vex_agent.evaluation.history import Found, Rejection
 from rust_vex_agent.tools.advisory import Advisory
 
 MAX_PROJECTS = 20
+_PARALLEL = 4
 
 ListUsers = Callable[[str], list[CrateUser]]
 Inspect = Callable[[str, Advisory], Found | Rejection]
@@ -73,26 +76,33 @@ def find_project(
     advisory: Advisory, users: Iterable[CrateUser], inspect: Inspect, *, used: Collection[str]
 ) -> SearchResult:
     used_keys = {url.lower() for url in used}
-    seen: set[str] = set()
-    rejections: list[RejectedProject] = []
+    by_project: dict[str, CrateUser] = {}
     for user in users:
-        key = project_key(user)
-        if key in seen:  # un autre paquet du même dépôt
-            continue
-        if len(seen) == MAX_PROJECTS:
-            break
-        seen.add(key)
+        by_project.setdefault(project_key(user), user)  # un seul paquet par dépôt
 
+    def examine(item: tuple[str, CrateUser]) -> Found | Rejection:
+        key, user = item
         url = normalize_repository(user.repository)
         if url is None:
-            result: Found | Rejection = Rejection.NO_REPOSITORY
-        elif key in used_keys:
-            result = Rejection.ALREADY_USED
-        else:
-            result = inspect(url, advisory)
-        if isinstance(result, Found):
-            return SearchResult(advisory.id, advisory.package, url, result, tuple(rejections))
-        rejections.append(RejectedProject(user.package, url, result))
+            return Rejection.NO_REPOSITORY
+        return Rejection.ALREADY_USED if key in used_keys else inspect(url, advisory)
+
+    rejections: list[RejectedProject] = []
+    # Par petits groupes, en parallèle : presque tout le temps passe à attendre le réseau. `map`
+    # rend les réponses dans l'ordre des projets, et non dans celui où elles arrivent.
+    for group in batched(islice(by_project.items(), MAX_PROJECTS), _PARALLEL):
+        executor = ThreadPoolExecutor(_PARALLEL)
+        try:
+            for (_, user), result in zip(group, executor.map(examine, group), strict=True):
+                url = normalize_repository(user.repository)
+                if isinstance(result, Found):
+                    return SearchResult(
+                        advisory.id, advisory.package, url, result, tuple(rejections)
+                    )
+                rejections.append(RejectedProject(user.package, url, result))
+        finally:
+            # Le premier projet qui convient suffit : on n'attend pas la fin des suivants.
+            executor.shutdown(wait=False, cancel_futures=True)
     return SearchResult(advisory.id, advisory.package, None, None, tuple(rejections))
 
 

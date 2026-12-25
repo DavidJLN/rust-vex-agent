@@ -5,11 +5,14 @@ Aucun réseau : les projets sont de petits dépôts git créés pour le test.
 
 import json
 import subprocess
+import threading
+import time
 from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 
+from rust_vex_agent.evaluation import history
 from rust_vex_agent.evaluation.crates_io import CrateUser, normalize_repository, read_users
 from rust_vex_agent.evaluation.history import Found, Rejection, clone_history, inspect_project
 from rust_vex_agent.evaluation.search import find_project, search_projects
@@ -114,6 +117,11 @@ def test_a_project_without_lockfile_is_rejected(repository: Repository) -> None:
     repository.commit(Cargo__toml=NORMAL, src___main__rs="", Cargo__lock=lock("1.0.0"))
     repository.commit(Cargo__lock=None)
 
+    assert inspect_project(repository.folder, ADVISORY) is Rejection.NO_LOCKFILE
+
+
+def test_an_empty_repository_is_rejected(repository: Repository) -> None:
+    # Un dépôt créé, puis jamais rempli : cela arrive vraiment.
     assert inspect_project(repository.folder, ADVISORY) is Rejection.NO_LOCKFILE
 
 
@@ -229,6 +237,37 @@ def test_inspects_a_clone_without_file_contents(repository: Repository, tmp_path
     assert inspect_project(folder, ADVISORY) == Found(last, "1.0.0")
 
 
+def test_never_claims_to_have_the_files_already(
+    repository: Repository, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Régression : git annonçait les commits déjà reçus (`have`), et GitHub en déduisait que nous
+    # avions aussi leurs fichiers. Il ne les envoyait pas, et le projet passait pour inaccessible.
+    repository.git("config", "uploadpack.allowFilter", "true")
+    repository.git("config", "uploadpack.allowAnySHA1InWant", "true")
+    repository.commit(Cargo__toml=NORMAL, src___main__rs="", Cargo__lock=lock("1.0.0"))
+    repository.commit(Cargo__lock=lock("2.0.0"))
+    folder = tmp_path / "copie"
+    clone_history(f"file://{repository.folder}", folder, protocols="file")
+
+    trace = tmp_path / "trace"
+    monkeypatch.setenv("GIT_TRACE_PACKET", str(trace))
+    inspect_project(folder, ADVISORY)
+
+    packets = trace.read_text()
+    assert "> want " in packets
+    assert "> have " not in packets
+
+
+def test_a_git_error_after_the_download_is_not_a_rejection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Le dépôt a répondu : l'erreur vient de nous. Écarter le projet fausserait le tirage.
+    monkeypatch.setattr(history, "clone_history", lambda url, folder: folder.mkdir())
+
+    with pytest.raises(subprocess.CalledProcessError):
+        history.inspect_repository("https://example.org/a/b", ADVISORY)
+
+
 def test_refuses_a_protocol_other_than_https(repository: Repository, tmp_path: Path) -> None:
     # L'adresse vient de crates.io, où chacun écrit ce qu'il veut.
     repository.commit(Cargo__toml=NORMAL)
@@ -297,6 +336,43 @@ def test_keeps_the_first_project_that_fits() -> None:
     assert [(item.package, item.reason) for item in result.rejections] == [
         ("a", Rejection.INDIRECT)
     ]
+
+
+def test_the_order_wins_over_the_speed() -> None:
+    # Plusieurs projets sont examinés en même temps : le plus rapide ne doit pas passer devant.
+    second_is_done = threading.Event()
+
+    def inspect(url: str, _: Advisory) -> Found:
+        if url.endswith("b"):
+            second_is_done.set()
+        else:
+            assert second_is_done.wait(timeout=5)
+        return FOUND
+
+    result = find_project(ADVISORY, users("a", "b"), inspect, used=set())
+
+    assert result.repository == "https://github.com/x/a"
+    assert result.rejections == ()
+
+
+def test_does_not_wait_for_projects_that_no_longer_matter() -> None:
+    # Le premier convient : inutile d'attendre la fin du téléchargement d'un énorme voisin.
+    second_started, released = threading.Event(), threading.Event()
+
+    def inspect(url: str, _: Advisory) -> Found:
+        if url.endswith("b"):
+            second_started.set()
+            released.wait(timeout=2)
+        else:
+            assert second_started.wait(timeout=2)
+        return FOUND
+
+    started = time.monotonic()
+    find_project(ADVISORY, users("a", "b"), inspect, used=set())
+    elapsed = time.monotonic() - started
+    released.set()
+
+    assert elapsed < 1
 
 
 def test_stops_after_twenty_projects() -> None:

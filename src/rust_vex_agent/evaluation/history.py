@@ -58,7 +58,6 @@ def inspect_repository(url: str, advisory: Advisory) -> Found | Rejection:
         folder = Path(temporary) / "projet"
         try:
             clone_history(url, folder)
-            return inspect_project(folder, advisory)
         except subprocess.TimeoutExpired:
             return Rejection.TOO_LONG
         except subprocess.CalledProcessError:
@@ -66,6 +65,8 @@ def inspect_repository(url: str, advisory: Advisory) -> Found | Rejection:
             # dépôt connu répond. Sinon cette commande échoue, et la recherche s'arrête.
             run_git(Path(temporary), "ls-remote", "--quiet", ADVISORY_DB, "HEAD", timeout=60)
             return Rejection.UNREACHABLE
+        # Hors du `try` : le dépôt a répondu, donc une erreur vient de nous et doit se voir.
+        return inspect_project(folder, advisory)
 
 
 def clone_history(url: str, folder: Path, *, protocols: str = "https") -> None:
@@ -95,6 +96,9 @@ def clone_history(url: str, folder: Path, *, protocols: str = "https") -> None:
 
 
 def inspect_project(folder: Path, advisory: Advisory) -> Found | Rejection:
+    # Dans un dépôt sans aucun commit, `git log` échoue au lieu de rendre une liste vide.
+    if not run_git(folder, "rev-list", "--max-count=1", "--all"):
+        return Rejection.NO_LOCKFILE
     changes = _lockfile_changes(folder)
     if not changes or changes[0][1] == _DELETED:
         return Rejection.NO_LOCKFILE
@@ -276,6 +280,10 @@ def _download(folder: Path, blobs: Iterable[str]) -> None:
     if missing:
         run_git(
             folder,
+            # Sans cela, git annonce les commits déjà reçus. Le serveur croit alors que nous avons
+            # aussi leurs fichiers, et ne les envoie pas.
+            "-c",
+            "fetch.negotiationAlgorithm=noop",
             "fetch",
             "--quiet",
             "--no-tags",
