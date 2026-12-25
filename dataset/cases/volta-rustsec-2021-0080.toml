@@ -1,0 +1,72 @@
+# Volta v1.0.4 : décompresse les archives de Node.js téléchargées avec la fonction vulnérable.
+split = "dev"
+
+[project]
+repository = "https://github.com/volta-cli/volta"
+commit = "e4ab3604097bd48b5d32fa8adf69daa336d66c21"
+
+[advisory]
+id = "RUSTSEC-2021-0080"
+package = "tar"
+version = "0.4.26"
+
+[analysis]
+vulnerable_items = ["tar::Archive::unpack"]
+items_source = "functions"
+conditions = ["L'archive vient d'une source non fiable"]
+
+[label]
+verdict = "affected"
+reason = """
+Sur Unix, l'archive de Node.js téléchargée est décompressée avec tar::Archive::unpack. \
+Selon nos règles, une donnée reçue par le réseau est non fiable, même si l'adresse par défaut est \
+celle du site officiel de Node.js. Sur Windows, Volta utilise le format zip et n'est pas concerné."""
+action = "Passer à tar >= 0.4.36"
+
+# La fonction vulnérable
+[[label.evidence]]
+path = "crates/archive/src/tarball.rs"
+line = 96
+contains = "tar::Archive::new"
+note = "Ouvre l'archive"
+
+[[label.evidence]]
+path = "crates/archive/src/tarball.rs"
+line = 97
+contains = "tarball.unpack(dest)"
+note = "Appelle tar::Archive::unpack sur l'archive ouverte à la ligne précédente"
+
+# Le chemin complet, du téléchargement à la décompression
+[[label.evidence]]
+path = "crates/volta-core/src/tool/node/fetch.rs"
+line = 63
+contains = "fetch_remote_distro"
+note = "Installation de Node.js : demande l'archive distante"
+
+[[label.evidence]]
+path = "crates/volta-core/src/tool/node/fetch.rs"
+line = 177
+contains = "archive::fetch_native"
+note = "Passe par la fonction de téléchargement propre au système"
+
+[[label.evidence]]
+path = "crates/archive/src/lib.rs"
+line = 73
+contains = "Tarball::fetch"
+note = "Sur Unix, cette fonction choisit le format tar"
+
+[[label.evidence]]
+path = "crates/archive/src/tarball.rs"
+line = 57
+contains = "attohttpc::get(url)"
+note = "L'archive vient du réseau"
+
+[[label.evidence]]
+path = "crates/volta-core/src/tool/node/fetch.rs"
+line = 101
+contains = ".unpack(temp.path()"
+note = "Décompresse l'archive téléchargée"
+
+[review]
+prepared_by = "assistant"
+validated_on = 2026-12-25

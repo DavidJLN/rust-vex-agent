@@ -1,0 +1,58 @@
+# sn0int 0.20.0 : lit les métadonnées d'images téléchargées avec la fonction vulnérable.
+split = "dev"
+
+[project]
+repository = "https://github.com/kpcyrd/sn0int"
+commit = "309be4b22fb4e1571feb96858934353eba399e36"
+
+[advisory]
+id = "RUSTSEC-2021-0143"
+package = "kamadak-exif"
+version = "0.5.2"
+
+[analysis]
+# Le paquet s'appelle kamadak-exif, mais s'utilise dans le code sous le nom `exif`.
+vulnerable_items = ["kamadak_exif::Reader::read_from_container"]
+items_source = "functions"
+conditions = [
+    "L'image vient d'une source non fiable",
+    "L'image est au format PNG",
+]
+
+[label]
+verdict = "affected"
+reason = """
+sn0int fournit à ses modules de quoi télécharger une image, puis en lire les métadonnées avec \
+Reader::read_from_container. L'image vient du réseau et son format n'est pas contrôlé : un PNG \
+piégé atteint la fonction et peut la bloquer dans une boucle infinie."""
+action = "Passer à kamadak-exif >= 0.5.3"
+
+# La fonction vulnérable
+[[label.evidence]]
+path = "sn0int-std/src/gfx/exif.rs"
+line = 63
+contains = ".read_from_container(&mut buf)"
+note = "Lit les métadonnées, sans contrôler le format de l'image"
+
+[[label.evidence]]
+path = "src/runtime/gfx.rs"
+line = 69
+contains = "img_exif"
+note = "Fonction mise à la disposition des modules"
+
+[[label.evidence]]
+path = "src/runtime/gfx.rs"
+line = 73
+contains = "gfx::exif::gps(&img.bytes)"
+note = "Transmet les octets de l'image, tels qu'ils ont été enregistrés"
+
+# D'où vient l'image
+[[label.evidence]]
+path = "sn0int-std/src/web.rs"
+line = 283
+contains = "Blob::create(res.body)"
+note = "Enregistre le contenu reçu du réseau, que img_exif relit ensuite"
+
+[review]
+prepared_by = "assistant"
+validated_on = 2026-12-25

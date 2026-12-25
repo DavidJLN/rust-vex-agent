@@ -1,0 +1,55 @@
+# Vaultwarden 1.21.0 : utilise la fonction vulnérable, mais le corps des e-mails est encodé en Base64.
+split = "dev"
+
+[project]
+repository = "https://github.com/dani-garcia/vaultwarden"
+commit = "1e5306b8203a7ebe24047910e6c690c18c6d827a"
+
+[advisory]
+id = "RUSTSEC-2021-0069"
+package = "lettre"
+version = "0.10.0-beta.3"
+
+[analysis]
+vulnerable_items = [
+    "lettre::transport::smtp::SmtpTransport::send",
+    "lettre::transport::smtp::SmtpTransport::send_raw",
+]
+items_source = "functions"
+conditions = ["Un attaquant contrôle le corps du message, qui est envoyé avec ses points en début de ligne"]
+
+[label]
+verdict = "not_affected"
+justification = "inline_mitigations_already_exist"
+reason = """
+Tous les e-mails passent par send_email, qui impose l'encodage Base64 aux deux parties du message. \
+Le Base64 ne contient jamais de point : le texte d'un attaquant ne peut donc pas produire la ligne \
+« . » qui termine un message SMTP."""
+searched = [
+    "`lettre` et `SmtpTransport` dans tous les fichiers .rs : un seul transport, construit dans src/mail.rs",
+    "`.send(` et `send_raw` dans tous les fichiers .rs : un seul envoi d'e-mail, les autres appels ne concernent pas lettre",
+    "`SinglePart` dans tous les fichiers .rs : deux parties, toutes deux en Base64",
+    "Sujet, qui peut contenir un nom d'organisation : lettre l'encode en Base64 dès qu'il contient un saut de ligne (src/message/utf8_b.rs de lettre)",
+]
+
+[[label.evidence]]
+path = "src/mail.rs"
+line = 309
+contains = "ContentTransferEncoding::Base64"
+note = "Partie HTML encodée en Base64"
+
+[[label.evidence]]
+path = "src/mail.rs"
+line = 315
+contains = "ContentTransferEncoding::Base64"
+note = "Partie texte encodée en Base64"
+
+[[label.evidence]]
+path = "src/mail.rs"
+line = 327
+contains = "mailer().send(&email)"
+note = "Le seul appel à la fonction vulnérable"
+
+[review]
+prepared_by = "assistant"
+validated_on = 2026-12-25

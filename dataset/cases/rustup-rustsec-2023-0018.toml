@@ -1,0 +1,73 @@
+# rustup 1.25.2 : la faille demande un processus privilégié, le code ne dit pas qui lance rustup ni où.
+split = "dev"
+
+[project]
+repository = "https://github.com/rust-lang/rustup"
+commit = "17db695f1111fb78f9c0d1b83da0b34723fdf04d"
+
+[advisory]
+id = "RUSTSEC-2023-0018"
+package = "remove_dir_all"
+# Dépendance directe. La 0.5.3, aussi présente dans Cargo.lock, est indirecte.
+version = "0.7.0"
+
+[analysis]
+vulnerable_items = [
+    "remove_dir_all::remove_dir_all",
+    "remove_dir_all::remove_dir_contents",
+    "remove_dir_all::ensure_empty_dir",
+]
+items_source = "functions"
+conditions = [
+    "Le processus a plus de droits que l'attaquant",
+    "La suppression a lieu dans un dossier que l'attaquant peut modifier",
+]
+
+[label]
+verdict = "needs_review"
+reason = """
+rustup supprime des dossiers avec les fonctions vulnérables. Le danger n'existe que s'il est lancé avec \
+des droits élevés (root) sur un dossier qu'un autre utilisateur peut modifier. Le code ne dit ni avec \
+quels droits il est lancé, ni qui peut écrire dans son dossier : la réponse dépend de l'installation."""
+
+# Les appels aux fonctions vulnérables dans le code livré
+[[label.evidence]]
+path = "src/utils/raw.rs"
+line = 232
+contains = "remove_dir_all::remove_dir_all(path)"
+note = "Suppression générale d'un dossier, par exemple à la désinstallation"
+
+[[label.evidence]]
+path = "src/utils/utils.rs"
+line = 587
+contains = "remove_dir_all::remove_dir_all(src)"
+note = "Supprime le dossier d'origine après une copie"
+
+[[label.evidence]]
+path = "src/utils/utils.rs"
+line = 647
+contains = "remove_dir_all::remove_dir_contents(dir_path)"
+note = "Vide le dossier temporaire"
+
+[[label.evidence]]
+path = "src/dist/temp.rs"
+line = 195
+contains = "remove_dir_all::remove_dir_all(&self.path)"
+note = "Supprime un dossier temporaire après usage"
+
+# Ce qui empêche de trancher sur les droits
+[[label.evidence]]
+path = "src/cli/self_update/unix.rs"
+line = 37
+contains = "you may be using sudo"
+note = "À l'installation, rustup signale un usage probable de sudo"
+
+[[label.evidence]]
+path = "src/cli/self_update/unix.rs"
+line = 41
+contains = "restart the installation with `-y'"
+note = "Mais l'option -y permet de continuer : un lancement en root reste possible"
+
+[review]
+prepared_by = "assistant"
+validated_on = 2026-12-25

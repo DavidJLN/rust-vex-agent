@@ -1,0 +1,70 @@
+# dlcdevkit 2.0.0-rc.3 : déchiffre des messages reçus du réseau avec la fonction vulnérable.
+split = "dev"
+
+[project]
+repository = "https://github.com/bennyhodl/dlcdevkit"
+commit = "456dfee563136555c9ae0050d13d71c6f188c639"
+
+[advisory]
+id = "RUSTSEC-2026-0219"
+package = "nostr"
+version = "0.44.3"
+
+[analysis]
+vulnerable_items = [
+    "nostr::nips::nip04::decrypt",
+    "nostr::nips::nip04::decrypt_to_bytes",
+]
+items_source = "functions"
+conditions = ["Le message chiffré vient d'une source non fiable"]
+
+[label]
+verdict = "affected"
+reason = """
+Le programme ddk-node écoute les messages envoyés par des relais Nostr et les déchiffre avec \
+nip04::decrypt. N'importe qui peut lui en envoyer un. La feature `nostr`, facultative dans la \
+bibliothèque ddk, est toujours activée par ddk-node."""
+action = "Passer à nostr >= 0.44.6"
+
+# La fonction vulnérable
+[[label.evidence]]
+path = "ddk/src/nostr/messages.rs"
+line = 82
+contains = "nip04::decrypt("
+note = "Déchiffre le contenu du message reçu"
+
+# D'où vient le message
+[[label.evidence]]
+path = "ddk/src/transport/nostr/relay_handler.rs"
+line = 93
+contains = "notifications.recv()"
+note = "Reçoit les messages transmis par les relais"
+
+[[label.evidence]]
+path = "ddk/src/transport/nostr/relay_handler.rs"
+line = 99
+contains = "handle_dlc_msg_event("
+note = "Les traite sans contrôler l'expéditeur"
+
+[[label.evidence]]
+path = "ddk/src/nostr/messages.rs"
+line = 145
+contains = "parse_dlc_msg_event(event, secret_key)"
+note = "Passe le message à la fonction qui le déchiffre"
+
+# Le programme livré active cette partie du code
+[[label.evidence]]
+path = "ddk-node/Cargo.toml"
+line = 11
+contains = '"nostr"'
+note = "ddk-node active toujours la feature nostr"
+
+[[label.evidence]]
+path = "ddk-node/src/lib.rs"
+line = 74
+contains = "NostrDlc::new("
+note = "ddk-node utilise Nostr pour échanger ses messages"
+
+[review]
+prepared_by = "assistant"
+validated_on = 2026-12-25

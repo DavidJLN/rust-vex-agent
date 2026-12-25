@@ -126,6 +126,7 @@ des preuves.
 | La version utilisée n'est pas touchée, ou le code vulnérable n'est pas compilé | `vulnerable_code_not_present` |
 | La crate est livrée, mais le code livré n'utilise pas l'élément vulnérable | `vulnerable_code_not_in_execute_path` |
 | L'élément est utilisé, mais un attaquant ne contrôle pas ce qu'il reçoit (motif écrit en dur) | `vulnerable_code_cannot_be_controlled_by_adversary` |
+| L'élément est utilisé, mais d'une façon que l'avis déclare sans danger : la faille ne se produit jamais, quoi qu'envoie un attaquant | `vulnerable_code_cannot_be_controlled_by_adversary` (la plus proche, faute de justification exacte) |
 | Le projet contient une protection qui empêche complètement l'exploitation | `inline_mitigations_already_exist` |
 
 Les définitions exactes sont dans la

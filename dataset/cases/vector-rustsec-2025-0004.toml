@@ -1,0 +1,52 @@
+# Vector v0.44.0 : appelle la fonction vulnérable, mais de la façon que l'avis déclare sans danger.
+split = "dev"
+
+[project]
+repository = "https://github.com/vectordotdev/vector"
+commit = "3cdc7c3d722fa50273beaa4bd02b6810f86ca3fa"
+
+[advisory]
+id = "RUSTSEC-2025-0004"
+package = "openssl"
+version = "0.10.68"
+
+[analysis]
+vulnerable_items = ["openssl::ssl::select_next_proto"]
+items_source = "functions"
+conditions = [
+    "La liste de protocoles du serveur est libérée avant la fin de la négociation, par exemple parce qu'elle est créée dans le callback",
+]
+
+[label]
+verdict = "not_affected"
+justification = "vulnerable_code_cannot_be_controlled_by_adversary"
+reason = """
+Le seul appel à select_next_proto utilise une liste créée avant le callback, puis déplacée dedans : \
+elle vit aussi longtemps que lui et n'est pas libérée à chaque appel. C'est un des cas que l'avis \
+déclare sans danger."""
+searched = [
+    "`select_next_proto` dans tous les fichiers .rs : un import et un seul appel",
+    "`set_alpn_select_callback` dans tous les fichiers .rs : un seul callback, celui de cet appel",
+]
+
+[[label.evidence]]
+path = "lib/vector-core/src/tls/settings.rs"
+line = 332
+contains = "let server_proto = alpn.clone()"
+note = "La liste du serveur est créée hors du callback"
+
+[[label.evidence]]
+path = "lib/vector-core/src/tls/settings.rs"
+line = 333
+contains = "set_alpn_select_callback(move"
+note = "`move` : le callback devient propriétaire de la liste, qui vit donc autant que lui"
+
+[[label.evidence]]
+path = "lib/vector-core/src/tls/settings.rs"
+line = 334
+contains = "select_next_proto(server_proto.as_slice()"
+note = "Le seul appel à la fonction vulnérable"
+
+[review]
+prepared_by = "assistant"
+validated_on = 2026-12-25
