@@ -7,6 +7,7 @@ from rust_vex_agent.tools.lockfile import (
     LockedVersion,
     LockfileError,
     VersionStatus,
+    affected_users,
     check_versions,
     parse_lockfile,
 )
@@ -128,3 +129,7 @@ def test_an_absent_crate_gives_nothing() -> None:
 def test_rejects_an_invalid_lockfile(text: str) -> None:
     with pytest.raises(LockfileError):
         parse_lockfile(text)
+
+
+def test_names_the_packages_of_the_project_that_use_an_affected_version() -> None:
+    assert affected_users(ADVISORY, parse_lockfile(LOCKFILE)) == {"projet": "1.2.0"}

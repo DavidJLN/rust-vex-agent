@@ -71,6 +71,20 @@ def check_versions(advisory: Advisory, lockfile: Lockfile) -> tuple[LockedVersio
     )
 
 
+def affected_users(advisory: Advisory, lockfile: Lockfile) -> dict[str, str]:
+    """Les paquets du dépôt qui dépendent d'une version touchée, et cette version."""
+    affected = [
+        package
+        for package in lockfile.packages
+        if package.name == advisory.package and _status(advisory, package) is VersionStatus.AFFECTED
+    ]
+    return {
+        user.name: str(target.version)
+        for target in affected
+        for user in _direct_users(target, lockfile)
+    }
+
+
 def _status(advisory: Advisory, package: LockedPackage) -> VersionStatus:
     # Un avis ne parle que des versions publiées sur crates.io. Le numéro d'une copie modifiée
     # (dépôt git, dossier local) ne dit pas si elle contient la faille, ni le correctif.
@@ -83,12 +97,16 @@ def _status(advisory: Advisory, package: LockedPackage) -> VersionStatus:
 
 def _is_direct(target: LockedPackage, lockfile: Lockfile) -> bool:
     """Un paquet du dépôt dépend-il lui-même de cette version ?"""
-    return any(
-        _designates(dependency, target)
+    return bool(_direct_users(target, lockfile))
+
+
+def _direct_users(target: LockedPackage, lockfile: Lockfile) -> list[LockedPackage]:
+    return [
+        package
         for package in lockfile.packages
         if package.source is None
-        for dependency in package.dependencies
-    )
+        and any(_designates(dependency, target) for dependency in package.dependencies)
+    ]
 
 
 def _designates(dependency: str, package: LockedPackage) -> bool:

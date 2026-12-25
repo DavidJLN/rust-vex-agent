@@ -30,7 +30,7 @@ On prend les avis dans l'ordre. Pour chacun, on parcourt les projets qui utilise
 paquet le plus téléchargé au moins téléchargé sur crates.io, et on garde **le premier** qui remplit
 toutes ces conditions :
 
-- son dépôt git est public et contient un `Cargo.lock` ;
+- son dépôt git est public et contient un `Cargo.lock` à sa racine ;
 - il fournit un programme (`src/main.rs`, `src/bin/` ou `[[bin]]`), pas seulement une bibliothèque ;
 - la bibliothèque est une dépendance directe, hors dépendances de test ;
 - un commit de sa branche principale utilise une version touchée : on prend le plus récent ;
@@ -38,7 +38,13 @@ toutes ces conditions :
 - il n'est pas déjà dans les cas `dev`, dans la réserve ou dans la liste.
 
 Si aucun des **20 premiers projets** ne convient, on passe à l'avis suivant. On note pourquoi chaque
-projet a été écarté.
+projet a été écarté. Un projet dont la version actuelle est encore touchée n'est pas nommé dans ce qu'on
+publie : il est peut-être exposé.
+
+La commande `python -m rust_vex_agent.evaluation search` applique cette règle.
+
+**Une limite à publier** : crates.io ne connaît que les paquets publiés, et leurs dépendances
+actuelles. Un programme jamais publié, ou qui a abandonné la bibliothèque, ne peut pas être tiré.
 
 **On n'écarte jamais un cas** parce qu'il est trop facile, trop difficile ou mal traité par une
 méthode.
